@@ -84,7 +84,7 @@ def get(a, key, icon, system):
 
 # dmg / msi: the newest release when this page was built. page.js swaps in a newer DMG if there is one.
 APPS = [
- dict(id="agentpulse", name="AgentPulse", ask="How much AI usage|do I have left?",
+ dict(id="agentpulse", name="AgentPulse", dmg="https://github.com/mehedee/agent-pulse/releases/download/v0.7.0/AgentPulse-0.7.0.dmg", ask="How much AI usage|do I have left?",
   what="AgentPulse keeps your Claude and|Codex limits in view, so you never|get cut off by surprise.",
   points=[("See what's left","Your 5-hour and weekly limits,|and when each one resets."),
           ("Get a warning","It watches your pace and tells|you if you'll run out early."),
