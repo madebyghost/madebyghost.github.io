@@ -8,13 +8,11 @@ ORG = "madebyghost"
 # The lazy ghost: its body is behind the header's glass pane and its arms are folded over the front.
 def eye(x): return f'''<g clip-path="url(#eye{x})"><ellipse cx="{x}" cy="88" rx="12" ry="16" fill="#0d1838"/><circle class="glint" cx="{x+4}" cy="90" r="4" fill="#fff"/><g class="lid"><path d="M{x-16} 60h32v26q-16 6-32 0Z" fill="#fbfcff"/><path d="M{x-14} 86.500q14 5.500 28 0" fill="none" stroke="#0d1838" stroke-width="3"/></g></g>'''
 GHOST = f'''<svg class="ghost" viewBox="0 0 200 210" aria-hidden="true"><defs><radialGradient id="sheet" cx=".38" cy=".2" r=".95"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f1f4ff"/><stop offset="1" stop-color="#b9c5f2"/></radialGradient><clipPath id="eye72"><ellipse cx="72" cy="88" rx="12.500" ry="16.500"/></clipPath><clipPath id="eye126"><ellipse cx="126" cy="88" rx="12.500" ry="16.500"/></clipPath></defs>
-<g class="slump"><path fill="url(#sheet)" d="M18 210C8 168 8 122 20 84 32 42 62 14 98 14c40 0 70 28 80 70 10 40 10 84 2 126Z"/>
+<g class="slump"><path fill="url(#sheet)" d="M18 210C8 168 8 122 20 84 32 42 62 14 98 14c40 0 70 28 80 70 10 40 10 84 2 126q-13.500 15-27 0q-13.500 15-27 0q-13.500 15-27 0q-13.500 15-27 0q-13.500 15-27 0q-13.500 15-27 0Z"/>
 {eye(72)}{eye(126)}<ellipse cx="50" cy="114" rx="11" ry="7" fill="#ffb7c8" opacity=".75"/><ellipse cx="148" cy="114" rx="11" ry="7" fill="#ffb7c8" opacity=".75"/>
 <path class="smile" d="M89 114q10 9 20 0" fill="none" stroke="#0d1838" stroke-width="3.500" stroke-linecap="round"/><ellipse class="yawn" cx="99" cy="119" rx="9" ry="12" fill="#5a2540"/></g>
 <g class="zs"><text x="154" y="32">z</text><text x="166" y="10">z</text><text x="180" y="-14">z</text></g></svg>'''
 ARMS = '''<svg class="ghost" viewBox="0 0 200 210" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M176 150C156 141 130 143 110 151q-9 4-8 12" stroke="#aebbec" stroke-width="31"/><path d="M176 150C156 141 130 143 110 151q-9 4-8 12" stroke="#f3f5ff" stroke-width="27"/><path d="M24 150c20-10 44-8 66 1q11 5 10 14" stroke="#aebbec" stroke-width="31"/><path d="M24 150c20-10 44-8 66 1q11 5 10 14" stroke="#fff" stroke-width="27"/></g></svg>'''
-# On the Dock it is lying down. Its eyes open only while it moves.
-NAP = '''<svg class="ghost" viewBox="0 0 64 40" aria-hidden="true"><path fill="#fff" d="M3 40C1 20 14 7 33 7c17 0 25 11 26 24 .3 4 2 6 4 9Z"/><g class="shut" fill="none" stroke="#0d1838" stroke-width="3" stroke-linecap="round"><path d="M15 25q4 4 8 0M31 25q4 4 8 0"/></g><g class="open" fill="#0d1838"><ellipse cx="19" cy="24" rx="3" ry="4.500"/><ellipse cx="35" cy="24" rx="3" ry="4.500"/></g><path d="M24.500 32q2.500 2 5 0" fill="none" stroke="#0d1838" stroke-width="2.400" stroke-linecap="round"/></svg>'''
 
 # A small picture of what each app does, for the header. Pointing at one plays it.
 def pic(inner): return f'<svg class="pic" viewBox="0 0 160 100" aria-hidden="true">{inner}</svg>'
@@ -212,7 +210,7 @@ page = f'''<!doctype html>
     </div>
   </section>
 </main>
-<nav class="dock glass" aria-label="Apps"><div class="sitter" aria-hidden="true">{NAP}</div>{dock}</nav>
+<nav class="dock glass" aria-label="Apps">{dock}</nav>
 <script src="{ver("page.js")}"></script>
 </body>
 </html>

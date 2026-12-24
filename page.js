@@ -1,22 +1,47 @@
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 
-// The ghost sits on the Dock icon of the app on screen, and glides when that changes.
-const links=$$('.dock a'), sitter=$('.sitter'); let current=null;
-function sit(){
-  sitter.classList.toggle('here',!!current);
-  if(!current)return;
-  const x=current.offsetLeft+current.offsetWidth/2;
-  sitter.style.setProperty('--x',x+'px');
-  if(x!==sit.x){sit.x=x;sitter.classList.add('awake');clearTimeout(sit.t);sit.t=setTimeout(()=>sitter.classList.remove('awake'),900)}
-}
+// The app on screen gets the light, the mark in the Dock, and the ghost.
+const links=$$('.dock a'); let current=null;
 const spy=new IntersectionObserver(es=>{
   for(const e of es){const l=links.find(a=>a.hash==='#'+e.target.id);
-    if(e.isIntersecting){links.forEach(a=>a.removeAttribute('aria-current'));current=l||null;l?.setAttribute('aria-current','true')}}
-  document.body.dataset.app=current?current.hash.slice(1):'';sit();
+    if(e.isIntersecting){links.forEach(a=>a.removeAttribute('aria-current'));current=l||null;l?.setAttribute('aria-current','true');flyTo(e.target)}}
+  document.body.dataset.app=current?current.hash.slice(1):'';
 },{rootMargin:'-50% 0px -50% 0px'});
+
+// The ghost leaves the header, flies to the app on screen and leans on its pane. Its place is worked out in the window,
+// not the page, so it stays in view however fast the page scrolls. Once it lands it moves with the pane.
+const ghost=$('.haunt'), arms=$('.arms'), calm=matchMedia('(prefers-reduced-motion:reduce)');
+let pane=null, at=null, vel=[0,0,0], flying=0, then, moved=0, bound=0;
+const home=()=>{const r=ghost.parentElement.getBoundingClientRect();return {x:r.left+ghost.offsetLeft,y:r.top+ghost.offsetTop,w:ghost.offsetWidth,h:ghost.offsetHeight}};
+const seat=h=>{if(!pane)return [h.x,h.y,1];
+  const r=pane.getBoundingClientRect(),s=Math.min(140,Math.max(84,innerWidth*.1))/h.w;return [r.right-h.w*s-18,r.top-(h.h-h.w*.3)*s,s]};
+const pose=(h,p,tilt)=>{at=p;ghost.style.transform=arms.style.transform=pane||flying?`translate(${p[0]-h.x}px,${p[1]-h.y}px) scale(${p[2]}) translate(50%,50%) rotate(${tilt}deg) translate(-50%,-50%)`:''};
+const land=()=>{flying=0;vel=[0,0,0];for(const e of [ghost,arms])e.classList.remove('fly');const h=home();pose(h,seat(h),0)};
+const flap=now=>{
+  const dt=Math.min(.032,(now-then)/1000);then=now;
+  const h=home(),to=seat(h),size=h.w*to[2],far=Math.hypot(to[0]-at[0],to[1]-at[1]);
+  if(far<.6&&Math.hypot(vel[0],vel[1])<12&&Math.abs(to[2]-at[2])<.004)return land();
+  const goal=[to[0]-Math.min(size*.9,far*.35)*(1+Math.sin(now/190))/2,to[1]-Math.min(size*.45,far*.22),to[2]]; // sways, comes in from above, then sinks behind the glass
+  if(now-moved<160&&(to[1]<-size||to[1]>innerHeight-size))goal[1]=innerHeight*(to[1]<0?.06:.5); // still scrolling there: stay in view
+  const p=at.map((v,i)=>{vel[i]+=((goal[i]-v)*95-vel[i]*16)*dt;return v+vel[i]*dt});
+  for(const e of [ghost,arms])e.classList.toggle('fly',far>size*.3);
+  pose(h,p,Math.max(-16,Math.min(16,vel[0]*.022)));flying=requestAnimationFrame(flap)};
+function flyTo(section){
+  if(bound&&bound!==section)return;bound=0;
+  const first=!at,next=$('.demo',section);
+  if(!next&&section.id!=='top')return;
+  if(next===pane&&!first)return;
+  pane=next;
+  if(first||calm.matches){cancelAnimationFrame(flying);return land()}
+  if(flying)return;
+  at=[at[0],Math.max(-ghost.offsetHeight*at[2]*.8,Math.min(innerHeight*.95,at[1])),at[2]]; // left behind off screen: come in from the edge
+  then=performance.now();flying=requestAnimationFrame(flap)}
+const ride=()=>{if(at&&!flying)land()};
+// A link takes off at once and skips the apps in between. If the scroll is interrupted, it goes to wherever the page stopped.
+$$('.dock a,.asks a').forEach(a=>a.addEventListener('click',()=>{const s=$(a.hash);bound=0;flyTo(s);bound=s;moved=performance.now();
+  clearTimeout(flyTo.t);flyTo.t=setTimeout(()=>{if(bound){bound=0;flyTo(current?$(current.hash):$('#top'))}},2500)}));
+addEventListener('scroll',()=>{moved=performance.now();ride()},{passive:true});addEventListener('resize',ride);new ResizeObserver(ride).observe(document.body);
 $$('.desk').forEach(s=>spy.observe(s));
-addEventListener('resize',sit);
-links.forEach(a=>a.addEventListener('transitionend',e=>{if(e.propertyName==='width')sit()}));
 
 // AgentPulse: the same limits and colours the app uses (30% left is amber, 10% is red).
 {const d=$('.pulse-demo'),r=$('input',d),bar=$('.bar',d);
