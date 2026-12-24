@@ -1,7 +1,7 @@
 """Writes index.html. To add an app, add an entry to APPS, an icon in img/ and its colour in style.css.
 Add released=True to an app once its repository has a release, to turn on its download button.
 Run: python3 build.py"""
-import hashlib, pathlib
+import hashlib, json, pathlib, subprocess
 HERE = pathlib.Path(__file__).parent
 ver = lambda f: f + "?v=" + hashlib.sha256((HERE/f).read_bytes()).hexdigest()[:8]  # new styles load as soon as they change
 ORG = "madebyghost"
@@ -82,34 +82,35 @@ def get(a, key, icon, system):
     if key in a: return f'<a class="get" href="{a[key]}" aria-label="Download for {system}: {a["name"]}">{icon}Download for {system}</a>'
     return f'<p class="get soon" title="Coming soon for {system}">{icon}<span class="sr">{system} version coming </span>Soon</p>'
 
-# dmg / msi: the newest release when this page was built. page.js swaps in a newer DMG if there is one.
+# repo: where the app is released. The page links its newest DMG, looked up here and again by page.js for each visitor.
+# msi: the Windows installer's address, once there is one.
 APPS = [
- dict(id="agentpulse", name="AgentPulse", dmg="https://github.com/mehedee/agent-pulse/releases/download/v0.7.1/AgentPulse-0.7.1.dmg", ask="How much AI usage|do I have left?",
+ dict(id="agentpulse", name="AgentPulse", repo="mehedee/agent-pulse", ask="How much AI usage|do I have left?",
   what="AgentPulse keeps your Claude and|Codex limits in view, so you never|get cut off by surprise.",
   points=[("See what's left","Your 5-hour and weekly limits,|and when each one resets."),
           ("Get a warning","It watches your pace and tells|you if you'll run out early."),
           ("Keep it close","Dock, menu bar, Windows taskbar|or floating on the desktop.")],
   needs="macOS 13 (Apple silicon) or Windows 11.|Not made by Anthropic or OpenAI.",
   demo=PULSE, shot=("details.png",680,760,"AgentPulse details card with both providers, their limits and pace")),
- dict(id="cleaner", name="Cleaner", dmg="https://github.com/mehedee/Cleaner/releases/download/v2.0.0/Cleaner-2.0.0.dmg", ask="Where did all my|disk space go?",
+ dict(id="cleaner", name="Cleaner", repo="mehedee/Cleaner", ask="Where did all my|disk space go?",
   what="Cleaner draws your disk as a map,|then clears the files your apps|can make again.",
   points=[("See it as a map","Every folder is a block. Bigger|blocks take more space."),
           ("Clear what's safe","Caches and old build data go in|one click. You review the rest."),
           ("Keep what's yours","Your own files only ever go to|the Trash, and you can undo it.")],
   needs="macOS 14 or later.|Apple silicon and Intel.", demo=CLEAN, shot=("cleaner-map.png",1200,832,"Cleaner showing a disk map with folders sized by the space they use")),
- dict(id="switchssh", name="SwitchSSH", mac_only=True, dmg="https://github.com/mehedee/SwitchSSH/releases/download/v0.3.0/SwitchSSH-0.3.0-arm64-signed.dmg", ask="Did I commit with|my work email?",
+ dict(id="switchssh", name="SwitchSSH", mac_only=True, repo="mehedee/SwitchSSH", ask="Did I commit with|my work email?",
   what="SwitchSSH gives each repository|the right key, name and email, so|work and home stay apart.",
   points=[("Choose once","Give a repository its account.|Git uses it from then on."),
           ("Catch mix-ups","It checks your repositories and|shows any on the wrong account."),
           ("Keys stay put","Private keys are never synced.|Touch ID can lock the app.")],
   needs="macOS 13 or later.|Apple silicon.", demo=SSH, shot=None),
- dict(id="tv-monitor", name="TV-Monitor", dmg="https://github.com/mehedee/android-tv-monitor/releases/download/v0.3.0/TV-Monitor-0.3.0.dmg", ask="What's slowing my|Android TV down?",
+ dict(id="tv-monitor", name="TV-Monitor", repo="mehedee/android-tv-monitor", ask="What's slowing my|Android TV down?",
   what="TV-Monitor debugs and monitors|your Android TV, with a remote|built in. Made for Sony TVs first.",
   points=[("Watch it live","CPU, memory, storage, Wi-Fi and|processes, in plain words."),
           ("Find the fault","A log of crashes, freezes and|app starts, with past health."),
           ("Take control","Use your trackpad as a remote,|play files and free idle apps.")],
   needs="macOS 14 or later, Apple silicon.|Turn on network debugging on the TV.", demo=TV, shot=None),
- dict(id="myra", name="Myra", dmg="https://github.com/mehedee/myra/releases/download/v5.2.0/Myra.dmg", ask="What can I watch|before bed?",
+ dict(id="myra", name="Myra", repo="mehedee/myra", ask="What can I watch|before bed?",
   what="Myra turns the movie and series|folders on your media server into|a library to browse and play.",
   points=[("Fit your evening","Say when you want to finish.|Tonight lines up what fits."),
           ("Stop scrolling","Pick for Me suggests one title|and says why, or picks another."),
@@ -119,6 +120,11 @@ APPS = [
 
 # "|" is a line break. Texts that sit in the same row, or repeat in every section, always have the same number of lines.
 LINES = dict(ask=2, what=3, needs=2)
+def newest_dmg(repo):
+    assets = json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/releases/latest"]))["assets"]
+    return next(x["browser_download_url"] for x in assets if x["name"].endswith(".dmg"))
+for a in APPS: a["dmg"] = newest_dmg(a["repo"])
+
 def lines(t): return " ".join(f"<span>{x}</span>" for x in t.split("|"))
 for a in APPS:
     for k,n in LINES.items(): assert a[k].count("|")+1==n, (a["name"],k)

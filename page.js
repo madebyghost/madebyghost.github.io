@@ -89,10 +89,10 @@ $$('.asks a').forEach(a=>{const lit=()=>document.body.dataset.app=a.hash.slice(1
  $$('.asks a').forEach(a=>{for(const t of ['pointerenter','focus'])a.addEventListener(t,()=>{h.classList.add('up');rest()});for(const t of ['pointerleave','blur'])a.addEventListener(t,()=>h.classList.remove('up'))});
  rest()}
 
-// Point each download at the newest DMG as its section comes near. If GitHub can't be reached, the built-in link still works.
+// Point each download at the newest DMG as its section comes near. If the lookup fails, open the newest release's page instead of an old build.
 {const io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;io.unobserve(e.target);
  const repo=e.target.href.match(/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/releases\//)[1];
- try{const r=await fetch(`https://api.github.com/repos/${repo}/releases/latest`);if(!r.ok)return;
-  const dmg=(await r.json()).assets.map(a=>a.browser_download_url).find(u=>u.startsWith(`https://github.com/${repo}/releases/download/`)&&u.endsWith('.dmg'));
-  if(dmg)e.target.href=dmg}catch{}}),{rootMargin:'50%'});
+ let dmg;try{const r=await fetch(`https://api.github.com/repos/${repo}/releases/latest`);
+  dmg=(await r.json()).assets.map(a=>a.browser_download_url).find(u=>u.startsWith(`https://github.com/${repo}/releases/download/`)&&u.endsWith('.dmg'))}catch{}
+  e.target.href=dmg||`https://github.com/${repo}/releases/latest`}),{rootMargin:'50%'});
  $$('a.get[href$=".dmg"]').forEach(a=>io.observe(a))}
