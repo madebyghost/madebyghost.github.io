@@ -91,7 +91,7 @@ APPS = [
           ("Keep it close","Dock, menu bar, Windows taskbar|or floating on the desktop.")],
   needs="macOS 13 (Apple silicon) or Windows 11.|Not made by Anthropic or OpenAI.",
   demo=PULSE, shot=("details.png",680,760,"AgentPulse details card with both providers, their limits and pace")),
- dict(id="cleaner", name="Cleaner", dmg="https://github.com/mehedee/Cleaner/releases/download/v1.2.0/Cleaner-1.2.0.dmg", ask="Where did all my|disk space go?",
+ dict(id="cleaner", name="Cleaner", dmg="https://github.com/mehedee/Cleaner/releases/download/v2.0.0/Cleaner-2.0.0.dmg", ask="Where did all my|disk space go?",
   what="Cleaner draws your disk as a map,|then clears the files your apps|can make again.",
   points=[("See it as a map","Every folder is a block. Bigger|blocks take more space."),
           ("Clear what's safe","Caches and old build data go in|one click. You review the rest."),
@@ -181,7 +181,7 @@ page = f'''<!doctype html>
   <section class="desk open" id="opening" aria-labelledby="h-open">
     <div class="wrap">
       <h2 id="h-open">Opening an app the first time</h2>
-      <p class="what">Apple and Microsoft haven't checked these apps, so your computer will stop them once. If you trust the download:</p>
+      <p class="what">Apple has checked Cleaner, so it just opens. Not every app here has been checked by Apple or Microsoft, so your computer may stop one once. If you trust the download:</p>
       <div class="os">
         <div><h3>On a Mac</h3><ol>
           <li>Open the app. Close the warning.</li>
