@@ -5,7 +5,26 @@ import hashlib, pathlib
 HERE = pathlib.Path(__file__).parent
 ver = lambda f: f + "?v=" + hashlib.sha256((HERE/f).read_bytes()).hexdigest()[:8]  # new styles load as soon as they change
 ORG = "madebyghost"
-GHOST = '''<svg class="ghost" viewBox="0 0 64 72" aria-hidden="true"><path class="sheet" d="M8 32C8 15 18 4 32 4s24 11 24 28v32c0 4-5 5-7 1.500-2-3.500-6-3.500-8 0s-6 3.500-8.500 0-6.500-3.500-8.500 0-6 3.500-8 0S8 68 8 64Z"/><g class="eyes"><ellipse cx="25" cy="30" rx="3.600" ry="5"/><ellipse cx="41" cy="30" rx="3.600" ry="5"/></g></svg>'''
+# The lazy ghost: its body is behind the header's glass pane and its arms are folded over the front.
+def eye(x): return f'''<g clip-path="url(#eye{x})"><ellipse cx="{x}" cy="88" rx="12" ry="16" fill="#0d1838"/><circle class="glint" cx="{x+4}" cy="90" r="4" fill="#fff"/><g class="lid"><path d="M{x-16} 60h32v26q-16 6-32 0Z" fill="#fbfcff"/><path d="M{x-14} 86.500q14 5.500 28 0" fill="none" stroke="#0d1838" stroke-width="3"/></g></g>'''
+GHOST = f'''<svg class="ghost" viewBox="0 0 200 210" aria-hidden="true"><defs><radialGradient id="sheet" cx=".38" cy=".2" r=".95"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f1f4ff"/><stop offset="1" stop-color="#b9c5f2"/></radialGradient><clipPath id="eye72"><ellipse cx="72" cy="88" rx="12.500" ry="16.500"/></clipPath><clipPath id="eye126"><ellipse cx="126" cy="88" rx="12.500" ry="16.500"/></clipPath></defs>
+<g class="slump"><path fill="url(#sheet)" d="M18 210C8 168 8 122 20 84 32 42 62 14 98 14c40 0 70 28 80 70 10 40 10 84 2 126Z"/>
+{eye(72)}{eye(126)}<ellipse cx="50" cy="114" rx="11" ry="7" fill="#ffb7c8" opacity=".75"/><ellipse cx="148" cy="114" rx="11" ry="7" fill="#ffb7c8" opacity=".75"/>
+<path class="smile" d="M89 114q10 9 20 0" fill="none" stroke="#0d1838" stroke-width="3.500" stroke-linecap="round"/><ellipse class="yawn" cx="99" cy="119" rx="9" ry="12" fill="#5a2540"/></g>
+<g class="zs"><text x="154" y="32">z</text><text x="166" y="10">z</text><text x="180" y="-14">z</text></g></svg>'''
+ARMS = '''<svg class="ghost" viewBox="0 0 200 210" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M176 150C156 141 130 143 110 151q-9 4-8 12" stroke="#aebbec" stroke-width="31"/><path d="M176 150C156 141 130 143 110 151q-9 4-8 12" stroke="#f3f5ff" stroke-width="27"/><path d="M24 150c20-10 44-8 66 1q11 5 10 14" stroke="#aebbec" stroke-width="31"/><path d="M24 150c20-10 44-8 66 1q11 5 10 14" stroke="#fff" stroke-width="27"/></g></svg>'''
+# On the Dock it is lying down. Its eyes open only while it moves.
+NAP = '''<svg class="ghost" viewBox="0 0 64 40" aria-hidden="true"><path fill="#fff" d="M3 40C1 20 14 7 33 7c17 0 25 11 26 24 .3 4 2 6 4 9Z"/><g class="shut" fill="none" stroke="#0d1838" stroke-width="3" stroke-linecap="round"><path d="M15 25q4 4 8 0M31 25q4 4 8 0"/></g><g class="open" fill="#0d1838"><ellipse cx="19" cy="24" rx="3" ry="4.500"/><ellipse cx="35" cy="24" rx="3" ry="4.500"/></g><path d="M24.500 32q2.500 2 5 0" fill="none" stroke="#0d1838" stroke-width="2.400" stroke-linecap="round"/></svg>'''
+
+# A small picture of what each app does, for the header. Pointing at one plays it.
+def pic(inner): return f'<svg class="pic" viewBox="0 0 160 100" aria-hidden="true">{inner}</svg>'
+PICS = {
+ "agentpulse": pic('<g fill="#fff" fill-opacity=".22"><rect x="18" y="54" width="124" height="10" rx="5"/><rect x="18" y="74" width="124" height="10" rx="5"/></g><rect class="use" x="18" y="54" width="80" height="10" rx="5" fill="#6fe0ae"/><rect class="use" x="18" y="74" width="34" height="10" rx="5" fill="#ffca6b"/><text x="17" y="41" font-size="30">64%</text><text x="82" y="41" font-size="14" fill-opacity=".85">2h left</text>'),
+ "cleaner": pic('<g fill="#fff" fill-opacity=".24"><rect x="16" y="14" width="52" height="72" rx="7"/><rect x="72" y="14" width="40" height="40" rx="7"/><rect x="104" y="58" width="40" height="28" rx="7"/></g><g fill="#6fe0ae"><rect class="junk" x="116" y="14" width="28" height="40" rx="7"/><rect class="junk" x="72" y="58" width="28" height="28" rx="7"/></g>'),
+ "switchssh": pic('<rect x="20" y="28" width="120" height="44" rx="22" fill="#fff" fill-opacity=".2"/><rect class="knob" x="24" y="32" width="60" height="36" rx="18" fill="#fff"/><text class="work" x="54" y="55" text-anchor="middle" font-size="15">Work</text><text class="home" x="107" y="55" text-anchor="middle" font-size="15">Home</text>'),
+ "tv-monitor": pic('<rect x="22" y="12" width="116" height="66" rx="9" fill="#050b1c" fill-opacity=".6" stroke="#fff" stroke-opacity=".55" stroke-width="3"/><path d="M60 88h40" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/><path class="beat" pathLength="100" d="M32 47h24l7-17 11 34 9-24 5 7h40" fill="none" stroke="#6fe0ae" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'),
+ "myra": pic('<rect x="16" y="26" width="128" height="40" rx="10" fill="#050b1c" fill-opacity=".45"/><rect x="20" y="30" width="58" height="32" rx="7" fill="#ffca6b"/><path d="M43 38v16l13-8Z" fill="#0d1838"/><rect class="next" x="82" y="30" width="34" height="32" rx="7" fill="#8cc2ff"/><text x="17" y="86" font-size="13" fill-opacity=".85">8 PM</text><text x="143" y="86" text-anchor="end" font-size="13" fill-opacity=".85">Bedtime</text>'),
+}
 
 PULSE = '''
 <div class="demo glass pulse-demo">
@@ -57,62 +76,76 @@ MYRA = '''
   <label>Finish by <b class="by"></b><input type="range" min="45" max="240" step="5" value="150" aria-label="Finish time"></label>
 </div>'''
 
+APPLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>'
+WINDOWS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h9.500v9.500H2zM12.500 2H22v9.500h-9.500zM2 12.500h9.500V22H2zM12.500 12.500H22V22h-9.500z"/></svg>'
+def get(a, key, icon, system):
+    if key in a: return f'<a class="get" href="{a[key]}" aria-label="Download for {system}: {a["name"]}">{icon}Download for {system}</a>'
+    return f'<p class="get soon" title="Coming soon for {system}">{icon}<span class="sr">{system} version coming </span>Soon</p>'
+
+# dmg / msi: the newest release when this page was built. page.js swaps in a newer DMG if there is one.
 APPS = [
- dict(id="agentpulse", name="AgentPulse", repo="agent-pulse", ask="Will Claude or Codex run out before I'm done?",
-  what="AgentPulse keeps your Claude and Codex limits in view, beside the Dock or in the menu bar, so you never get cut off by surprise.",
-  points=[("See what's left","Your 5-hour and weekly allowance, and the time until each one resets."),
-          ("Know before you run out","It watches your pace and warns you if you'll hit the limit early."),
-          ("Put it where you look","Beside the Dock, in the menu bar or floating on the desktop.")],
-  needs="macOS 13 or later, Apple silicon. Works with Claude Code and Codex. Unofficial, not affiliated with Anthropic or OpenAI.",
+ dict(id="agentpulse", name="AgentPulse", ask="How much AI usage|do I have left?",
+  what="AgentPulse keeps your Claude and|Codex limits in view, so you never|get cut off by surprise.",
+  points=[("See what's left","Your 5-hour and weekly limits,|and when each one resets."),
+          ("Get a warning","It watches your pace and tells|you if you'll run out early."),
+          ("Keep it close","Dock, menu bar, Windows taskbar|or floating on the desktop.")],
+  needs="macOS 13 (Apple silicon) or Windows 11.|Not made by Anthropic or OpenAI.",
   demo=PULSE, shot=("details.png",680,760,"AgentPulse details card with both providers, their limits and pace")),
- dict(id="cleaner", name="Cleaner", repo="cleaner", ask="Where did all my disk space go?",
-  what="Cleaner draws your disk as a map, so you can see what's big, and clears the files your apps can make again.",
-  points=[("See it as a map","Every folder is a block. The bigger the block, the more space it takes."),
-          ("Clear what's safe","Caches and old build data go in one click. Anything else waits for your review."),
-          ("Keep what's yours","Your own files only ever go to the Trash, with Undo.")],
-  needs="macOS 14 or later, Apple silicon and Intel.", demo=CLEAN, shot=("cleaner-map.png",1200,832,"Cleaner showing a disk map with folders sized by the space they use")),
- dict(id="switchssh", name="SwitchSSH", repo="switchssh", ask="Did I just commit with my work email?",
-  what="SwitchSSH gives every Git repository the right SSH key, name and email, so work and personal code stay apart.",
-  points=[("One account per repository","Choose it once. Git uses the right key and author from then on."),
-          ("Catch mix-ups","It checks your repositories and shows the ones set to the wrong account."),
-          ("Keys stay on your Mac","Private keys are never synced. You can lock the app with Touch ID.")],
-  needs="macOS 13 or later, Apple silicon.", demo=SSH, shot=None),
- dict(id="tv-monitor", name="TV-Monitor", repo="tv-monitor", ask="What is slowing down my Android TV?",
-  what="TV-Monitor debugs and monitors your Android TV from your Mac, with a full remote built in. It was made for Sony BRAVIA first.",
-  points=[("Watch it live","CPU, memory, storage, Wi-Fi and every process, explained in plain words."),
-          ("Find the fault","An event log of crashes, freezes and app starts, plus health history over time."),
-          ("Take control","Use your trackpad and keyboard as the remote, play files on the TV, and free idle apps.")],
-  needs="macOS 14 or later, Apple silicon. Tested on Sony BRAVIA, and works with other Android TV and Google TV sets. Turn on network debugging first. Nothing to install on the TV.", demo=TV, shot=None),
- dict(id="myra", name="Myra", url="https://github.com/mehedee/myra/releases/latest", released=True, ask="What can I watch before bed?",
-  what="Myra turns the movie and series folders on your own media server into a library you can browse, play and download.",
-  points=[("Fit your evening","Say when you want to finish, and Tonight lines up what fits."),
-          ("Stop scrolling","Pick for Me suggests one title and tells you why. Not in the mood? Ask for another."),
-          ("Play or keep","Stream from your server or save a copy. It remembers where you stopped.")],
-  needs="macOS 14 or later, Apple silicon. Reads h5ai, Apache and nginx folder listings. Downloads need aria2. Myra comes with no movies or series.", demo=MYRA, shot=None),
+ dict(id="cleaner", name="Cleaner", dmg="https://github.com/mehedee/Cleaner/releases/download/v1.2.0/Cleaner-1.2.0.dmg", ask="Where did all my|disk space go?",
+  what="Cleaner draws your disk as a map,|then clears the files your apps|can make again.",
+  points=[("See it as a map","Every folder is a block. Bigger|blocks take more space."),
+          ("Clear what's safe","Caches and old build data go in|one click. You review the rest."),
+          ("Keep what's yours","Your own files only ever go to|the Trash, and you can undo it.")],
+  needs="macOS 14 or later.|Apple silicon and Intel.", demo=CLEAN, shot=("cleaner-map.png",1200,832,"Cleaner showing a disk map with folders sized by the space they use")),
+ dict(id="switchssh", name="SwitchSSH", mac_only=True, dmg="https://github.com/mehedee/SwitchSSH/releases/download/v0.3.0/SwitchSSH-0.3.0-arm64-signed.dmg", ask="Did I commit with|my work email?",
+  what="SwitchSSH gives each repository|the right key, name and email, so|work and home stay apart.",
+  points=[("Choose once","Give a repository its account.|Git uses it from then on."),
+          ("Catch mix-ups","It checks your repositories and|shows any on the wrong account."),
+          ("Keys stay put","Private keys are never synced.|Touch ID can lock the app.")],
+  needs="macOS 13 or later.|Apple silicon.", demo=SSH, shot=None),
+ dict(id="tv-monitor", name="TV-Monitor", dmg="https://github.com/mehedee/android-tv-monitor/releases/download/v0.3.0/TV-Monitor-0.3.0.dmg", ask="What's slowing my|Android TV down?",
+  what="TV-Monitor debugs and monitors|your Android TV, with a remote|built in. Made for Sony TVs first.",
+  points=[("Watch it live","CPU, memory, storage, Wi-Fi and|processes, in plain words."),
+          ("Find the fault","A log of crashes, freezes and|app starts, with past health."),
+          ("Take control","Use your trackpad as a remote,|play files and free idle apps.")],
+  needs="macOS 14 or later, Apple silicon.|Turn on network debugging on the TV.", demo=TV, shot=None),
+ dict(id="myra", name="Myra", dmg="https://github.com/mehedee/myra/releases/download/v5.2.0/Myra.dmg", ask="What can I watch|before bed?",
+  what="Myra turns the movie and series|folders on your media server into|a library to browse and play.",
+  points=[("Fit your evening","Say when you want to finish.|Tonight lines up what fits."),
+          ("Stop scrolling","Pick for Me suggests one title|and says why, or picks another."),
+          ("Play or keep","Stream, or save a copy (needs|aria2). Resume where you left off.")],
+  needs="macOS 14 or later, Apple silicon.|Reads h5ai, Apache or nginx folders.", demo=MYRA, shot=None),
 ]
 
+# "|" is a line break. Texts that sit in the same row, or repeat in every section, always have the same number of lines.
+LINES = dict(ask=2, what=3, needs=2)
+def lines(t): return " ".join(f"<span>{x}</span>" for x in t.split("|"))
+for a in APPS:
+    for k,n in LINES.items(): assert a[k].count("|")+1==n, (a["name"],k)
+    assert all(d.count("|")==1 for _,d in a["points"]), a["name"]
+
 def section(a):
-    pts = "".join(f"<li><h3>{t}</h3><p>{d}</p></li>" for t,d in a["points"])
+    pts = "".join(f"<li><h3>{t}</h3><p class=ln>{lines(d)}</p></li>" for t,d in a["points"])
     shot = ""
     if a["shot"]:
         f,w,h,alt = a["shot"]
         shot = f'<details><summary>See the real app</summary><img src="img/{f}" width="{w}" height="{h}" loading="lazy" alt="{alt}"></details>'
-    get = f'<a class="get" href="{a.get("url") or f"https://github.com/{ORG}/{a["repo"]}/releases/latest"}">Download {a["name"]}</a>' if a.get("released") else '<p class="get soon">Coming soon</p>'
+    gets = get(a, "dmg", APPLE, "Mac") + ("" if a.get("mac_only") else get(a, "msi", WINDOWS, "Windows"))
     return f'''
   <section class="desk" id="{a["id"]}" aria-labelledby="h-{a["id"]}">
     <div class="wrap">
       <div class="intro">
         <h2 id="h-{a["id"]}"><img src="img/icon-{a["name"]}.png" width="64" height="64" alt="">{a["name"]}</h2>
-        <p class="what">{a["what"]}</p>
-        {get}
-        <p class="needs">{a["needs"]}</p>
+        <p class="what ln">{lines(a["what"])}</p>
+        <div class="gets">{gets}</div>
+        <p class="needs ln">{lines(a["needs"])}</p>
       </div>
       <div class="show">{a["demo"]}{shot}</div>
       <ul class="points">{pts}</ul>
     </div>
   </section>'''
 
-asks = "".join(f'<li><a href="#{a["id"]}"><img src="img/icon-{a["name"]}.png" width="52" height="52" alt=""><span><b>{a["ask"]}</b><small>{a["name"]}</small></span></a></li>' for a in APPS)
+asks = "".join(f'<li><a class="{a["id"]}" href="#{a["id"]}">{PICS[a["id"]]}<b class="ln">{lines(a["ask"])}</b><small><img src="img/icon-{a["name"]}.png" width="34" height="34" alt="">{a["name"]}</small></a></li>' for a in APPS)
 dock = "".join(f'<a href="#{a["id"]}"><img src="img/icon-{a["name"]}.png" width="56" height="56" alt=""><span>{a["name"]}</span></a>' for a in APPS)
 lamps = "".join(f'<i class="lamp {a["id"]}"></i>' for a in APPS)
 page = f'''<!doctype html>
@@ -122,10 +155,10 @@ page = f'''<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a1022">
-<title>Made by Ghost: free apps for your Mac</title>
-<meta name="description" content="Free Mac apps that each fix one annoyance: AI coding limits, a full disk, mixed-up SSH keys, a slow Android TV and choosing what to watch.">
-<meta property="og:title" content="Made by Ghost: free apps for your Mac">
-<meta property="og:description" content="Free Mac apps that each fix one annoyance.">
+<title>Made by Ghost: free little apps for Mac and Windows</title>
+<meta name="description" content="Free little apps for Mac and Windows that each fix one annoyance: AI coding limits, a full disk, mixed-up SSH keys, a slow Android TV and choosing what to watch.">
+<meta property="og:title" content="Made by Ghost: free little apps for Mac and Windows">
+<meta property="og:description" content="Free little apps for Mac and Windows that each fix one annoyance.">
 <link rel="icon" href="img/ghost.svg">
 <link rel="stylesheet" href="{ver("style.css")}">
 </head>
@@ -136,28 +169,36 @@ page = f'''<!doctype html>
   <header class="desk hero" id="top">
     <div class="wrap">
       <div>
-        <h1>Free Mac apps, made by Ghost.</h1>
-        <p class="what">Each one fixes a single annoyance, then gets out of your way.</p>
+        <h1>Free little apps, made by Ghost.</h1>
+        <p class="what">I'm a lazy ghost. If something annoys me twice, I make an app for it, so I can focus on <s>real work</s> sleeping.</p>
       </div>
       <div class="haunt">{GHOST}</div>
       <ul class="asks glass">{asks}</ul>
+      <div class="arms">{ARMS}</div>
     </div>
   </header>{"".join(section(a) for a in APPS)}
   <section class="desk open" id="opening" aria-labelledby="h-open">
     <div class="wrap">
       <h2 id="h-open">Opening an app the first time</h2>
-      <p class="what">Apple hasn't checked these apps, so your Mac will stop them once. If you trust the download:</p>
-      <ol>
-        <li>Open the app, then close the warning.</li>
-        <li>Go to System Settings, then Privacy &amp; Security.</li>
-        <li>Choose <b>Open Anyway</b>.</li>
-      </ol>
-      <p>Something not working? <a href="https://github.com/{ORG}">Tell Ghost on GitHub</a>.</p>
+      <p class="what">Apple and Microsoft haven't checked these apps, so your computer will stop them once. If you trust the download:</p>
+      <div class="os">
+        <div><h3>On a Mac</h3><ol>
+          <li>Open the app. Close the warning.</li>
+          <li>In Settings, open Privacy &amp; Security.</li>
+          <li>Choose <b>Open Anyway</b>.</li>
+        </ol></div>
+        <div><h3>On Windows</h3><ol>
+          <li>Open the installer.</li>
+          <li>Choose <b>More info</b>.</li>
+          <li>Choose <b>Run anyway</b>.</li>
+        </ol></div>
+      </div>
+      <p>Something not working? That's worth getting up for. <a href="https://github.com/{ORG}">Tell Ghost on GitHub</a>.</p>
       <p class="parent">Made by Ghost is part of <b>WorkersLab</b>.</p>
     </div>
   </section>
 </main>
-<nav class="dock glass" aria-label="Apps"><div class="sitter" aria-hidden="true">{GHOST}</div>{dock}</nav>
+<nav class="dock glass" aria-label="Apps"><div class="sitter" aria-hidden="true">{NAP}</div>{dock}</nav>
 <script src="{ver("page.js")}"></script>
 </body>
 </html>

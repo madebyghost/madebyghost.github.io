@@ -6,9 +6,8 @@ function sit(){
   sitter.classList.toggle('here',!!current);
   if(!current)return;
   const x=current.offsetLeft+current.offsetWidth/2;
-  sitter.style.setProperty('--look',x>(sit.x??x)?1:x<(sit.x??x)?-1:0);
-  sitter.style.setProperty('--x',x+'px');sit.x=x;
-  clearTimeout(sit.t);sit.t=setTimeout(()=>sitter.style.setProperty('--look',0),500);
+  sitter.style.setProperty('--x',x+'px');
+  if(x!==sit.x){sit.x=x;sitter.classList.add('awake');clearTimeout(sit.t);sit.t=setTimeout(()=>sitter.classList.remove('awake'),900)}
 }
 const spy=new IntersectionObserver(es=>{
   for(const e of es){const l=links.find(a=>a.hash==='#'+e.target.id);
@@ -67,7 +66,7 @@ links.forEach(a=>a.addEventListener('transitionend',e=>{if(e.propertyName==='wid
 
 // Myra: fill the evening with the set of titles that uses the most of it.
 {const d=$('.myra-demo'),r=$('input',d),row=$('.evening',d);
- const films=[['Paper Moons',96,'#ffca6b'],['Night Ferry, episode 4',48,'#8cc2ff'],['The Long Orbit',132,'#6fe0ae'],['Salt Road, episode 1',42,'#ffb3cf']];
+ const films=[['Paper Moons',96,'#ffca6b'],['Dusk',48,'#8cc2ff'],['The Long Orbit',132,'#6fe0ae'],['Salt',42,'#ffb3cf']];
  row.innerHTML=films.map(([n,m,c])=>`<i style="--c:${c}"><span>${n}<br>${m} min</span></i>`).join('');
  const clock=m=>{const h=20+Math.floor(m/60);return ((h+11)%12+1)+':'+String(m%60).padStart(2,'0')+(h<24?' PM':' AM')};
  const draw=()=>{let best=0,total=0;
@@ -82,5 +81,18 @@ links.forEach(a=>a.addEventListener('transitionend',e=>{if(e.propertyName==='wid
 // Pointing at a question lights the page in that app's colour, and the ghost looks that way.
 $$('.asks a').forEach(a=>{const lit=()=>document.body.dataset.app=a.hash.slice(1),off=()=>document.body.dataset.app=current?current.hash.slice(1):'';
  a.addEventListener('pointerenter',lit);a.addEventListener('focus',lit);a.addEventListener('pointerleave',off);a.addEventListener('blur',off)});
-{const g=$('.haunt .ghost');addEventListener('pointermove',e=>{const r=g.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height*.42,l=Math.hypot(x,y)||1,k=Math.min(1,l/200);
-  g.style.setProperty('--ex',x/l*k*6+'px');g.style.setProperty('--ey',y/l*k*5+'px')},{passive:true})}
+// The ghost watches the pointer through half-closed eyes, wakes up when you point at an app, and naps when nothing moves.
+{const h=$('.haunt');let nap;
+ const rest=()=>{h.classList.remove('nap');clearTimeout(nap);nap=setTimeout(()=>h.classList.add('nap'),6000)};
+ addEventListener('pointermove',e=>{const r=h.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height*.42,l=Math.hypot(x,y)||1,k=Math.min(1,l/200);
+  h.style.setProperty('--ex',x/l*k*6-3+'px');h.style.setProperty('--ey',y/l*k*5+'px');rest()},{passive:true});
+ $$('.asks a').forEach(a=>{for(const t of ['pointerenter','focus'])a.addEventListener(t,()=>{h.classList.add('up');rest()});for(const t of ['pointerleave','blur'])a.addEventListener(t,()=>h.classList.remove('up'))});
+ rest()}
+
+// Point each download at the newest DMG as its section comes near. If GitHub can't be reached, the built-in link still works.
+{const io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;io.unobserve(e.target);
+ const repo=e.target.href.match(/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/releases\//)[1];
+ try{const r=await fetch(`https://api.github.com/repos/${repo}/releases/latest`);if(!r.ok)return;
+  const dmg=(await r.json()).assets.map(a=>a.browser_download_url).find(u=>u.startsWith(`https://github.com/${repo}/releases/download/`)&&u.endsWith('.dmg'));
+  if(dmg)e.target.href=dmg}catch{}}),{rootMargin:'50%'});
+ $$('a.get[href$=".dmg"]').forEach(a=>io.observe(a))}
