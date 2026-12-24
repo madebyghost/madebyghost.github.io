@@ -19,7 +19,7 @@ NAP = '''<svg class="ghost" viewBox="0 0 64 40" aria-hidden="true"><path fill="#
 # A small picture of what each app does, for the header. Pointing at one plays it.
 def pic(inner): return f'<svg class="pic" viewBox="0 0 160 100" aria-hidden="true">{inner}</svg>'
 PICS = {
- "agentpulse": pic('<g fill="#fff" fill-opacity=".22"><rect x="18" y="54" width="124" height="10" rx="5"/><rect x="18" y="74" width="124" height="10" rx="5"/></g><rect class="use" x="18" y="54" width="80" height="10" rx="5" fill="#6fe0ae"/><rect class="use" x="18" y="74" width="34" height="10" rx="5" fill="#ffca6b"/><text x="17" y="41" font-size="30">64%</text><text x="82" y="41" font-size="14" fill-opacity=".85">2h left</text>'),
+ "agentpulse": pic('<g fill="#fff" fill-opacity=".22"><rect x="18" y="54" width="124" height="10" rx="5"/><rect x="18" y="74" width="124" height="10" rx="5"/></g><rect class="use" x="18" y="54" width="80" height="10" rx="5" fill="#6fe0ae"/><rect class="use" x="18" y="74" width="34" height="10" rx="5" fill="#ffca6b"/><text x="17" y="41" font-size="30">64%</text><text x="91" y="41" font-size="14" fill-opacity=".85">2h left</text>'),
  "cleaner": pic('<g fill="#fff" fill-opacity=".24"><rect x="16" y="14" width="52" height="72" rx="7"/><rect x="72" y="14" width="40" height="40" rx="7"/><rect x="104" y="58" width="40" height="28" rx="7"/></g><g fill="#6fe0ae"><rect class="junk" x="116" y="14" width="28" height="40" rx="7"/><rect class="junk" x="72" y="58" width="28" height="28" rx="7"/></g>'),
  "switchssh": pic('<rect x="20" y="28" width="120" height="44" rx="22" fill="#fff" fill-opacity=".2"/><rect class="knob" x="24" y="32" width="60" height="36" rx="18" fill="#fff"/><text class="work" x="54" y="55" text-anchor="middle" font-size="15">Work</text><text class="home" x="107" y="55" text-anchor="middle" font-size="15">Home</text>'),
  "tv-monitor": pic('<rect x="22" y="12" width="116" height="66" rx="9" fill="#050b1c" fill-opacity=".6" stroke="#fff" stroke-opacity=".55" stroke-width="3"/><path d="M60 88h40" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/><path class="beat" pathLength="100" d="M32 47h24l7-17 11 34 9-24 5 7h40" fill="none" stroke="#6fe0ae" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'),
@@ -84,7 +84,7 @@ def get(a, key, icon, system):
 
 # dmg / msi: the newest release when this page was built. page.js swaps in a newer DMG if there is one.
 APPS = [
- dict(id="agentpulse", name="AgentPulse", dmg="https://github.com/mehedee/agent-pulse/releases/download/v0.7.0/AgentPulse-0.7.0.dmg", ask="How much AI usage|do I have left?",
+ dict(id="agentpulse", name="AgentPulse", dmg="https://github.com/mehedee/agent-pulse/releases/download/v0.7.1/AgentPulse-0.7.1.dmg", ask="How much AI usage|do I have left?",
   what="AgentPulse keeps your Claude and|Codex limits in view, so you never|get cut off by surprise.",
   points=[("See what's left","Your 5-hour and weekly limits,|and when each one resets."),
           ("Get a warning","It watches your pace and tells|you if you'll run out early."),
@@ -160,6 +160,7 @@ page = f'''<!doctype html>
 <meta property="og:title" content="Made by Ghost: free little apps for Mac and Windows">
 <meta property="og:description" content="Free little apps for Mac and Windows that each fix one annoyance.">
 <link rel="icon" href="img/ghost.svg">
+<link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{ver("style.css")}">
 </head>
 <body>
