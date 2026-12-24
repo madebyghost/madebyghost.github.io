@@ -6,15 +6,15 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a1022">
 <title>Made by Ghost: free apps for your Mac</title>
-<meta name="description" content="Free Mac apps that each fix one annoyance: AI coding limits, a full disk, mixed-up SSH keys and a slow Android TV.">
+<meta name="description" content="Free Mac apps that each fix one annoyance: AI coding limits, a full disk, mixed-up SSH keys, a slow Android TV and choosing what to watch.">
 <meta property="og:title" content="Made by Ghost: free apps for your Mac">
 <meta property="og:description" content="Free Mac apps that each fix one annoyance.">
 <link rel="icon" href="img/ghost.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=feb26e2c">
 </head>
 <body>
 <a class="skip" href="#agentpulse">Skip to the apps</a>
-<div class="light" aria-hidden="true"></div>
+<div class="light" aria-hidden="true"><i class="lamp"></i><i class="lamp agentpulse"></i><i class="lamp cleaner"></i><i class="lamp switchssh"></i><i class="lamp tv-monitor"></i><i class="lamp myra"></i></div>
 <main>
   <header class="desk hero" id="top">
     <div class="wrap">
@@ -23,7 +23,7 @@
         <p class="what">Each one fixes a single annoyance, then gets out of your way.</p>
       </div>
       <div class="haunt"><svg class="ghost" viewBox="0 0 64 72" aria-hidden="true"><path class="sheet" d="M8 32C8 15 18 4 32 4s24 11 24 28v32c0 4-5 5-7 1.500-2-3.500-6-3.500-8 0s-6 3.500-8.500 0-6.500-3.500-8.500 0-6 3.500-8 0S8 68 8 64Z"/><g class="eyes"><ellipse cx="25" cy="30" rx="3.600" ry="5"/><ellipse cx="41" cy="30" rx="3.600" ry="5"/></g></svg></div>
-      <ul class="asks glass"><li><a href="#agentpulse"><img src="img/icon-AgentPulse.png" width="52" height="52" alt=""><span><b>Will Claude or Codex run out before I'm done?</b><small>AgentPulse</small></span></a></li><li><a href="#cleaner"><img src="img/icon-Cleaner.png" width="52" height="52" alt=""><span><b>Where did all my disk space go?</b><small>Cleaner</small></span></a></li><li><a href="#switchssh"><img src="img/icon-SwitchSSH.png" width="52" height="52" alt=""><span><b>Did I just commit with my work email?</b><small>SwitchSSH</small></span></a></li><li><a href="#tv-monitor"><img src="img/icon-TV-Monitor.png" width="52" height="52" alt=""><span><b>What is slowing down my Android TV?</b><small>TV-Monitor</small></span></a></li></ul>
+      <ul class="asks glass"><li><a href="#agentpulse"><img src="img/icon-AgentPulse.png" width="52" height="52" alt=""><span><b>Will Claude or Codex run out before I'm done?</b><small>AgentPulse</small></span></a></li><li><a href="#cleaner"><img src="img/icon-Cleaner.png" width="52" height="52" alt=""><span><b>Where did all my disk space go?</b><small>Cleaner</small></span></a></li><li><a href="#switchssh"><img src="img/icon-SwitchSSH.png" width="52" height="52" alt=""><span><b>Did I just commit with my work email?</b><small>SwitchSSH</small></span></a></li><li><a href="#tv-monitor"><img src="img/icon-TV-Monitor.png" width="52" height="52" alt=""><span><b>What is slowing down my Android TV?</b><small>TV-Monitor</small></span></a></li><li><a href="#myra"><img src="img/icon-Myra.png" width="52" height="52" alt=""><span><b>What can I watch before bed?</b><small>Myra</small></span></a></li></ul>
     </div>
   </header>
   <section class="desk" id="agentpulse" aria-labelledby="h-agentpulse">
@@ -108,6 +108,24 @@
       <ul class="points"><li><h3>Watch it live</h3><p>CPU, memory, storage, Wi-Fi and every process, explained in plain words.</p></li><li><h3>Find the fault</h3><p>An event log of crashes, freezes and app starts, plus health history over time.</p></li><li><h3>Take control</h3><p>Use your trackpad and keyboard as the remote, play files on the TV, and free idle apps.</p></li></ul>
     </div>
   </section>
+  <section class="desk" id="myra" aria-labelledby="h-myra">
+    <div class="wrap">
+      <div class="intro">
+        <h2 id="h-myra"><img src="img/icon-Myra.png" width="64" height="64" alt="">Myra</h2>
+        <p class="what">Myra turns the movie and series folders on your own media server into a library you can browse, play and download.</p>
+        <a class="get" href="https://github.com/mehedee/myra/releases/latest">Download Myra</a>
+        <p class="needs">macOS 14 or later, Apple silicon. Reads h5ai, Apache and nginx folder listings. Downloads need aria2. Myra comes with no movies or series.</p>
+      </div>
+      <div class="show">
+<div class="demo glass myra-demo">
+  <p class="say" role="status"></p>
+  <div class="evening" aria-hidden="true"></div>
+  <p class="ends" aria-hidden="true"><span>8 PM</span><span>10 PM</span><span>12 AM</span></p>
+  <label>Finish by <b class="by"></b><input type="range" min="45" max="240" step="5" value="150" aria-label="Finish time"></label>
+</div></div>
+      <ul class="points"><li><h3>Fit your evening</h3><p>Say when you want to finish, and Tonight lines up what fits.</p></li><li><h3>Stop scrolling</h3><p>Pick for Me suggests one title and tells you why. Not in the mood? Ask for another.</p></li><li><h3>Play or keep</h3><p>Stream from your server or save a copy. It remembers where you stopped.</p></li></ul>
+    </div>
+  </section>
   <section class="desk open" id="opening" aria-labelledby="h-open">
     <div class="wrap">
       <h2 id="h-open">Opening an app the first time</h2>
@@ -118,10 +136,11 @@
         <li>Choose <b>Open Anyway</b>.</li>
       </ol>
       <p>Something not working? <a href="https://github.com/madebyghost">Tell Ghost on GitHub</a>.</p>
+      <p class="parent">Made by Ghost is part of <b>WorkersLab</b>.</p>
     </div>
   </section>
 </main>
-<nav class="dock glass" aria-label="Apps"><div class="sitter" aria-hidden="true"><svg class="ghost" viewBox="0 0 64 72" aria-hidden="true"><path class="sheet" d="M8 32C8 15 18 4 32 4s24 11 24 28v32c0 4-5 5-7 1.500-2-3.500-6-3.500-8 0s-6 3.500-8.500 0-6.500-3.500-8.500 0-6 3.500-8 0S8 68 8 64Z"/><g class="eyes"><ellipse cx="25" cy="30" rx="3.600" ry="5"/><ellipse cx="41" cy="30" rx="3.600" ry="5"/></g></svg></div><a href="#agentpulse"><img src="img/icon-AgentPulse.png" width="56" height="56" alt=""><span>AgentPulse</span></a><a href="#cleaner"><img src="img/icon-Cleaner.png" width="56" height="56" alt=""><span>Cleaner</span></a><a href="#switchssh"><img src="img/icon-SwitchSSH.png" width="56" height="56" alt=""><span>SwitchSSH</span></a><a href="#tv-monitor"><img src="img/icon-TV-Monitor.png" width="56" height="56" alt=""><span>TV-Monitor</span></a></nav>
-<script src="page.js"></script>
+<nav class="dock glass" aria-label="Apps"><div class="sitter" aria-hidden="true"><svg class="ghost" viewBox="0 0 64 72" aria-hidden="true"><path class="sheet" d="M8 32C8 15 18 4 32 4s24 11 24 28v32c0 4-5 5-7 1.500-2-3.500-6-3.500-8 0s-6 3.500-8.500 0-6.500-3.500-8.500 0-6 3.500-8 0S8 68 8 64Z"/><g class="eyes"><ellipse cx="25" cy="30" rx="3.600" ry="5"/><ellipse cx="41" cy="30" rx="3.600" ry="5"/></g></svg></div><a href="#agentpulse"><img src="img/icon-AgentPulse.png" width="56" height="56" alt=""><span>AgentPulse</span></a><a href="#cleaner"><img src="img/icon-Cleaner.png" width="56" height="56" alt=""><span>Cleaner</span></a><a href="#switchssh"><img src="img/icon-SwitchSSH.png" width="56" height="56" alt=""><span>SwitchSSH</span></a><a href="#tv-monitor"><img src="img/icon-TV-Monitor.png" width="56" height="56" alt=""><span>TV-Monitor</span></a><a href="#myra"><img src="img/icon-Myra.png" width="56" height="56" alt=""><span>Myra</span></a></nav>
+<script src="page.js?v=da1cbe1c"></script>
 </body>
 </html>

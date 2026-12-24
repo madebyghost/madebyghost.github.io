@@ -1,7 +1,9 @@
 """Writes index.html. To add an app, add an entry to APPS, an icon in img/ and its colour in style.css.
 Add released=True to an app once its repository has a release, to turn on its download button.
 Run: python3 build.py"""
-import pathlib
+import hashlib, pathlib
+HERE = pathlib.Path(__file__).parent
+ver = lambda f: f + "?v=" + hashlib.sha256((HERE/f).read_bytes()).hexdigest()[:8]  # new styles load as soon as they change
 ORG = "madebyghost"
 GHOST = '''<svg class="ghost" viewBox="0 0 64 72" aria-hidden="true"><path class="sheet" d="M8 32C8 15 18 4 32 4s24 11 24 28v32c0 4-5 5-7 1.500-2-3.500-6-3.500-8 0s-6 3.500-8.500 0-6.500-3.500-8.500 0-6 3.500-8 0S8 68 8 64Z"/><g class="eyes"><ellipse cx="25" cy="30" rx="3.600" ry="5"/><ellipse cx="41" cy="30" rx="3.600" ry="5"/></g></svg>'''
 
@@ -47,6 +49,14 @@ TV = '''
   <div class="act"><p class="say">Open Games and see what goes wrong.</p><button type="button">Free idle apps</button></div>
 </div>'''
 
+MYRA = '''
+<div class="demo glass myra-demo">
+  <p class="say" role="status"></p>
+  <div class="evening" aria-hidden="true"></div>
+  <p class="ends" aria-hidden="true"><span>8 PM</span><span>10 PM</span><span>12 AM</span></p>
+  <label>Finish by <b class="by"></b><input type="range" min="45" max="240" step="5" value="150" aria-label="Finish time"></label>
+</div>'''
+
 APPS = [
  dict(id="agentpulse", name="AgentPulse", repo="agent-pulse", ask="Will Claude or Codex run out before I'm done?",
   what="AgentPulse keeps your Claude and Codex limits in view, beside the Dock or in the menu bar, so you never get cut off by surprise.",
@@ -73,6 +83,12 @@ APPS = [
           ("Find the fault","An event log of crashes, freezes and app starts, plus health history over time."),
           ("Take control","Use your trackpad and keyboard as the remote, play files on the TV, and free idle apps.")],
   needs="macOS 14 or later, Apple silicon. Tested on Sony BRAVIA, and works with other Android TV and Google TV sets. Turn on network debugging first. Nothing to install on the TV.", demo=TV, shot=None),
+ dict(id="myra", name="Myra", url="https://github.com/mehedee/myra/releases/latest", released=True, ask="What can I watch before bed?",
+  what="Myra turns the movie and series folders on your own media server into a library you can browse, play and download.",
+  points=[("Fit your evening","Say when you want to finish, and Tonight lines up what fits."),
+          ("Stop scrolling","Pick for Me suggests one title and tells you why. Not in the mood? Ask for another."),
+          ("Play or keep","Stream from your server or save a copy. It remembers where you stopped.")],
+  needs="macOS 14 or later, Apple silicon. Reads h5ai, Apache and nginx folder listings. Downloads need aria2. Myra comes with no movies or series.", demo=MYRA, shot=None),
 ]
 
 def section(a):
@@ -81,7 +97,7 @@ def section(a):
     if a["shot"]:
         f,w,h,alt = a["shot"]
         shot = f'<details><summary>See the real app</summary><img src="img/{f}" width="{w}" height="{h}" loading="lazy" alt="{alt}"></details>'
-    get = f'<a class="get" href="https://github.com/{ORG}/{a["repo"]}/releases/latest">Download {a["name"]}</a>' if a.get("released") else '<p class="get soon">Coming soon</p>'
+    get = f'<a class="get" href="{a.get("url") or f"https://github.com/{ORG}/{a["repo"]}/releases/latest"}">Download {a["name"]}</a>' if a.get("released") else '<p class="get soon">Coming soon</p>'
     return f'''
   <section class="desk" id="{a["id"]}" aria-labelledby="h-{a["id"]}">
     <div class="wrap">
@@ -98,6 +114,7 @@ def section(a):
 
 asks = "".join(f'<li><a href="#{a["id"]}"><img src="img/icon-{a["name"]}.png" width="52" height="52" alt=""><span><b>{a["ask"]}</b><small>{a["name"]}</small></span></a></li>' for a in APPS)
 dock = "".join(f'<a href="#{a["id"]}"><img src="img/icon-{a["name"]}.png" width="56" height="56" alt=""><span>{a["name"]}</span></a>' for a in APPS)
+lamps = "".join(f'<i class="lamp {a["id"]}"></i>' for a in APPS)
 page = f'''<!doctype html>
 <html lang="en">
 <head>
@@ -106,15 +123,15 @@ page = f'''<!doctype html>
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a1022">
 <title>Made by Ghost: free apps for your Mac</title>
-<meta name="description" content="Free Mac apps that each fix one annoyance: AI coding limits, a full disk, mixed-up SSH keys and a slow Android TV.">
+<meta name="description" content="Free Mac apps that each fix one annoyance: AI coding limits, a full disk, mixed-up SSH keys, a slow Android TV and choosing what to watch.">
 <meta property="og:title" content="Made by Ghost: free apps for your Mac">
 <meta property="og:description" content="Free Mac apps that each fix one annoyance.">
 <link rel="icon" href="img/ghost.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="{ver("style.css")}">
 </head>
 <body>
 <a class="skip" href="#{APPS[0]["id"]}">Skip to the apps</a>
-<div class="light" aria-hidden="true"></div>
+<div class="light" aria-hidden="true"><i class="lamp"></i>{lamps}</div>
 <main>
   <header class="desk hero" id="top">
     <div class="wrap">
@@ -136,11 +153,12 @@ page = f'''<!doctype html>
         <li>Choose <b>Open Anyway</b>.</li>
       </ol>
       <p>Something not working? <a href="https://github.com/{ORG}">Tell Ghost on GitHub</a>.</p>
+      <p class="parent">Made by Ghost is part of <b>WorkersLab</b>.</p>
     </div>
   </section>
 </main>
 <nav class="dock glass" aria-label="Apps"><div class="sitter" aria-hidden="true">{GHOST}</div>{dock}</nav>
-<script src="page.js"></script>
+<script src="{ver("page.js")}"></script>
 </body>
 </html>
 '''

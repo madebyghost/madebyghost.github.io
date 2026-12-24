@@ -65,6 +65,20 @@ links.forEach(a=>a.addEventListener('transitionend',e=>{if(e.propertyName==='wid
  note('Watching Living room TV');draw();
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){let t;new IntersectionObserver(([e])=>{clearInterval(t);if(e.isIntersecting)t=setInterval(tick,900)}).observe(d)}}
 
+// Myra: fill the evening with the set of titles that uses the most of it.
+{const d=$('.myra-demo'),r=$('input',d),row=$('.evening',d);
+ const films=[['Paper Moons',96,'#ffca6b'],['Night Ferry, episode 4',48,'#8cc2ff'],['The Long Orbit',132,'#6fe0ae'],['Salt Road, episode 1',42,'#ffb3cf']];
+ row.innerHTML=films.map(([n,m,c])=>`<i style="--c:${c}"><span>${n}<br>${m} min</span></i>`).join('');
+ const clock=m=>{const h=20+Math.floor(m/60);return ((h+11)%12+1)+':'+String(m%60).padStart(2,'0')+(h<24?' PM':' AM')};
+ const draw=()=>{let best=0,total=0;
+  for(let s=1;s<16;s++){const t=films.reduce((a,f,i)=>a+(s>>i&1?f[1]:0),0);if(t<=r.value&&t>total){best=s;total=t}}
+  [...row.children].forEach((e,i)=>{e.style.width=best>>i&1?films[i][1]/240*100+'%':'0'});
+  const n=films.filter((f,i)=>best>>i&1).length;
+  $('.by',d).textContent=clock(+r.value);
+  const text=n?(n===1?'One title fits':n+' titles fit')+', done by '+clock(total)+'.':'Nothing fits. Try a later finish.';
+  if($('.say',d).textContent!==text)$('.say',d).textContent=text};
+ r.addEventListener('input',draw);draw()}
+
 // Pointing at a question lights the page in that app's colour, and the ghost looks that way.
 $$('.asks a').forEach(a=>{const lit=()=>document.body.dataset.app=a.hash.slice(1),off=()=>document.body.dataset.app=current?current.hash.slice(1):'';
  a.addEventListener('pointerenter',lit);a.addEventListener('focus',lit);a.addEventListener('pointerleave',off);a.addEventListener('blur',off)});
