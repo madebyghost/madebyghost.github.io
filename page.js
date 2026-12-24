@@ -119,5 +119,50 @@ $$('.asks a').forEach(a=>{const lit=()=>document.body.dataset.app=a.hash.slice(1
  const repo=e.target.href.match(/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/releases\//)[1];
  let dmg;try{const r=await fetch(`https://api.github.com/repos/${repo}/releases/latest`);
   dmg=(await r.json()).assets.map(a=>a.browser_download_url).find(u=>u.startsWith(`https://github.com/${repo}/releases/download/`)&&u.endsWith('.dmg'))}catch{}
-  e.target.href=dmg||`https://github.com/${repo}/releases/latest`}),{rootMargin:'50%'});
- $$('a.get[href$=".dmg"]').forEach(a=>io.observe(a))}
+  $$(`a.get[href^="https://github.com/${repo}/releases/"]`).forEach(a=>a.href=dmg||`https://github.com/${repo}/releases/latest`)}),{rootMargin:'50%'});
+ $$('.desk a.get[href$=".dmg"]').forEach(a=>io.observe(a))}
+
+// README text becomes page elements, never HTML, so nothing in a README can run here. Links and pictures must be https.
+// shortcut: covers the Markdown these READMEs use. Nested lists come out flat; use a library if one needs more.
+const md=(text,repo)=>{
+ const make=(tag,to)=>to.appendChild(document.createElement(tag));
+ const url=(u,base)=>{try{const x=new URL(u,`https://${base}/`);return x.protocol==='https:'?x.href:''}catch{return ''}};
+ const write=(el,t)=>{let at=0;
+  for(const m of t.matchAll(/`([^`]+)`|!\[([^\]]*)\]\(([^)\s]+)\)|\[([^\]]+)\]\(([^)\s]+)\)|\*\*(.+?)\*\*|\*([^*\s][^*]*)\*/g)){
+   el.append(t.slice(at,m.index));at=m.index+m[0].length;
+   if(m[1])make('code',el).textContent=m[1];
+   else if(m[3]){const i=make('img',el);i.loading='lazy';i.alt=m[2];i.src=url(m[3],`raw.githubusercontent.com/${repo}/HEAD`)}
+   else if(m[5]){const a=make('a',el);a.href=url(m[5],`github.com/${repo}/blob/HEAD`);write(a,m[4])}
+   else write(make(m[6]?'strong':'em',el),m[6]||m[7])}
+  el.append(t.slice(at));return el};
+ const cells=l=>l.replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+ // Notes for whoever builds the app, not for whoever uses it
+ const inside=/^(development|code$|commands|build|workerslab|signed and|adding a|credits|license)/i;
+ const out=document.createDocumentFragment(),rows=text.split(/\r?\n/).map(l=>l.trim());let box=out,skip=false,open=null;
+ for(let i=0;i<rows.length;i++){const l=rows[i];let m;
+  if(l.startsWith('```')){const code=[];while(++i<rows.length&&!rows[i].startsWith('```'))code.push(rows[i]);if(!skip)make('code',make('pre',box)).textContent=code.join('\n');open=null}
+  else if(m=l.match(/^(#{1,6}) +(.+)/)){open=null;const n=m[1].length;if(n<3){skip=n===2&&inside.test(m[2]);box=out}if(n>1&&!skip)write(make(n===2?'h3':'h4',box),m[2])}
+  else if(skip)continue;
+  else if(!l||/^-{3,}$/.test(l))open=null;
+  else if(l==='<details>'){box=make('details',out);open=null}
+  else if(l==='</details>'){box=out;open=null}
+  else if(m=l.match(/^<summary>(.*)<\/summary>$/))write(make('summary',box),m[1]);
+  else if(l[0]==='|'&&/^\|[-: |]+\|$/.test(rows[i+1]||'')){const t=make('table',box),h=make('tr',make('thead',t)),b=make('tbody',t);cells(l).forEach(c=>write(make('th',h),c));
+   for(i+=2;rows[i]?.[0]==='|';i++){const tr=make('tr',b);cells(rows[i]).forEach(c=>write(make('td',tr),c))}i--;open=null}
+  else if(m=l.match(/^(?:[-*]|(\d+)\.) +(.+)/)){const tag=m[1]?'ol':'ul',last=box.lastElementChild;open=write(make('li',last?.localName===tag?last:make(tag,box)),m[2])}
+  else if(open)write(open,' '+l);
+  else open=write(make('p',box),l)}
+ return out};
+
+// Details: a dialog per app. Without this script the button is a link to the README.
+$$('[data-about]').forEach(b=>b.addEventListener('click',async e=>{
+ if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();
+ const d=$('#about-'+b.dataset.about),to=$('.readme',d),state=$('.state',d),repo=d.dataset.repo;d.showModal();$('.body',d).scrollTop=0;
+ if(to.dataset.state)return;to.dataset.state='busy';state.textContent='Fetching the rest. No rush.';
+ try{const r=await fetch(`https://raw.githubusercontent.com/${repo}/HEAD/README.md`,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw r.status;
+  to.replaceChildren(md(await r.text(),repo));state.textContent='';to.dataset.state='done'}
+ catch{state.textContent="GitHub didn't answer. The link below has the rest.";to.dataset.state=''}}));
+$$('.about').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+$$('.cmd button').forEach(b=>b.addEventListener('click',async()=>{const c=b.previousElementSibling;
+ try{await navigator.clipboard.writeText(c.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(c);b.textContent='Selected'}
+ setTimeout(()=>b.textContent='Copy',2000)}));

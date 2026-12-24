@@ -89,14 +89,14 @@ APPS = [
           ("Get a warning","It watches your pace and tells|you if you'll run out early."),
           ("Keep it close","Dock, menu bar, Windows taskbar|or floating on the desktop.")],
   needs="macOS 13 (Apple silicon) or Windows 11.|Not made by Anthropic or OpenAI.",
-  demo=PULSE, shot=("details.png",680,760,"AgentPulse details card with both providers, their limits and pace")),
- dict(id="cleaner", name="Cleaner", repo="mehedee/Cleaner", ask="Where did all my|disk space go?",
+  demo=PULSE, shot=None),
+ dict(id="cleaner", name="Cleaner", brew="cleaner", repo="mehedee/Cleaner", ask="Where did all my|disk space go?",
   what="Cleaner draws your disk as a map,|then clears the files your apps|can make again.",
   points=[("See it as a map","Every folder is a block. Bigger|blocks take more space."),
           ("Clear what's safe","Caches and old build data go in|one click. You review the rest."),
           ("Keep what's yours","Your own files only ever go to|the Trash, and you can undo it.")],
   needs="macOS 14 or later.|Apple silicon and Intel.", demo=CLEAN, shot=("cleaner-map.png",1200,832,"Cleaner showing a disk map with folders sized by the space they use")),
- dict(id="switchssh", name="SwitchSSH", mac_only=True, repo="mehedee/SwitchSSH", ask="Did I commit with|my work email?",
+ dict(id="switchssh", name="SwitchSSH", brew="switchssh", mac_only=True, repo="mehedee/SwitchSSH", ask="Did I commit with|my work email?",
   what="SwitchSSH gives each repository|the right key, name and email, so|work and home stay apart.",
   points=[("Choose once","Give a repository its account.|Git uses it from then on."),
           ("Catch mix-ups","It checks your repositories and|shows any on the wrong account."),
@@ -128,26 +128,43 @@ for a in APPS:
     for k,n in LINES.items(): assert a[k].count("|")+1==n, (a["name"],k)
     assert all(d.count("|")==1 for _,d in a["points"]), a["name"]
 
+def brew(a): return f'<div class="cmd"><code>brew install --cask {ORG}/tap/{a["brew"]}</code><button type="button" aria-label="Copy the Homebrew command for {a["name"]}">Copy</button></div>'
+def gets(a): return get(a, "dmg", APPLE, "Mac") + ("" if a.get("mac_only") else get(a, "msi", WINDOWS, "Windows"))
+
 def section(a):
     pts = "".join(f"<li><h3>{t}</h3><p class=ln>{lines(d)}</p></li>" for t,d in a["points"])
-    shot = ""
-    if a["shot"]:
-        f,w,h,alt = a["shot"]
-        shot = f'<details><summary>See the real app</summary><img src="img/{f}" width="{w}" height="{h}" loading="lazy" alt="{alt}"></details>'
-    gets = get(a, "dmg", APPLE, "Mac") + ("" if a.get("mac_only") else get(a, "msi", WINDOWS, "Windows"))
     return f'''
   <section class="desk" id="{a["id"]}" aria-labelledby="h-{a["id"]}">
     <div class="wrap">
       <div class="intro">
         <h2 id="h-{a["id"]}"><img src="img/icon-{a["name"]}.png" width="64" height="64" alt="">{a["name"]}</h2>
         <p class="what ln">{lines(a["what"])}</p>
-        <div class="gets">{gets}</div>
+        <div class="gets">{gets(a)}<a class="get more" href="https://github.com/{a["repo"]}#readme" data-about="{a["id"]}" aria-haspopup="dialog">Details<span class="sr"> and install options for {a["name"]}</span></a></div>
         <p class="needs ln">{lines(a["needs"])}</p>
       </div>
-      <div class="show">{a["demo"]}{shot}</div>
+      <div class="show">{a["demo"]}</div>
       <ul class="points">{pts}</ul>
     </div>
   </section>'''
+
+# The details come from the app's README, which page.js fetches when the dialog opens.
+def about(a):
+    shot = ""
+    if a["shot"]:
+        f,w,h,alt = a["shot"]
+        shot = f'<img src="img/{f}" width="{w}" height="{h}" loading="lazy" alt="{alt}">'
+    return f'''
+<dialog class="about" id="about-{a["id"]}" data-repo="{a["repo"]}" aria-labelledby="a-{a["id"]}">
+  <header><img src="img/icon-{a["name"]}.png" width="44" height="44" alt=""><h2 id="a-{a["id"]}">{a["name"]}</h2><form method="dialog"><button aria-label="Close">&times;</button></form></header>
+  <div class="body" tabindex="0" role="region" aria-label="{a["name"]} details">
+    <h3>Install it</h3>
+    <div class="gets">{gets(a)}</div>
+    {"<p>Or with Homebrew:</p>" + brew(a) if a.get("brew") else "<p>Not on Homebrew yet.</p>"}
+    <p class="needs ln">{lines(a["needs"])}</p>{shot}
+    <p class="state" role="status"></p><div class="readme"></div>
+    <p class="full"><a href="https://github.com/{a["repo"]}#readme">Read the full README on GitHub</a></p>
+  </div>
+</dialog>'''
 
 asks = "".join(f'<li><a class="{a["id"]}" href="#{a["id"]}">{PICS[a["id"]]}<b class="ln">{lines(a["ask"])}</b><small><img src="img/icon-{a["name"]}.png" width="34" height="34" alt="">{a["name"]}</small></a></li>' for a in APPS)
 dock = "".join(f'<a href="#{a["id"]}"><img src="img/icon-{a["name"]}.png" width="56" height="56" alt=""><span>{a["name"]}</span></a>' for a in APPS)
@@ -192,7 +209,7 @@ page = f'''<!doctype html>
   <section class="desk open" id="opening" aria-labelledby="h-open">
     <div class="wrap">
       <h2 id="h-open">Opening an app the first time</h2>
-      <p class="what">Apple has checked Cleaner, so it just opens. Not every app here has been checked by Apple or Microsoft, so your computer may stop one once. If you trust the download:</p>
+      <p class="what">Apple has checked Cleaner and SwitchSSH, so they just open. Not every app here has been checked by Apple or Microsoft, so your computer may stop one once. If you trust the download:</p>
       <div class="os">
         <div><h3>On a Mac</h3><ol>
           <li>Open the app. Close the warning.</li>
@@ -205,12 +222,16 @@ page = f'''<!doctype html>
           <li>Choose <b>Run anyway</b>.</li>
         </ol></div>
       </div>
+      <h3>Or let Homebrew do it</h3>
+      <p>Even less effort. Paste one of these into Terminal. The other apps aren't on Homebrew yet.</p>
+      {"".join(brew(a) for a in APPS if a.get("brew"))}
       <p>Something not working? That's worth getting up for. <a href="https://github.com/{ORG}">Tell Ghost on GitHub</a>.</p>
       <p class="parent">Made by Ghost is part of <b>WorkersLab</b>.</p>
     </div>
   </section>
 </main>
 <nav class="dock glass" aria-label="Apps">{dock}</nav>
+{"".join(about(a) for a in APPS)}
 <script src="{ver("page.js")}"></script>
 </body>
 </html>
