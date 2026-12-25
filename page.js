@@ -136,8 +136,8 @@ const md=(text,repo)=>{
    else write(make(m[6]?'strong':'em',el),m[6]||m[7])}
   el.append(t.slice(at));return el};
  const cells=l=>l.replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
- // Notes for whoever builds the app, not for whoever uses it
- const inside=/^(development|code$|commands|build|workerslab|signed and|adding a|credits|license)/i;
+ // Left out: notes for whoever builds the app, and Myra's experimental torrent section
+ const inside=/^(development|code$|commands|build|workerslab|signed and|adding a|credits|license|experimental torrent)/i;
  const out=document.createDocumentFragment(),rows=text.split(/\r?\n/).map(l=>l.trim());let box=out,skip=false,open=null;
  for(let i=0;i<rows.length;i++){const l=rows[i];let m;
   if(l.startsWith('```')){const code=[];while(++i<rows.length&&!rows[i].startsWith('```'))code.push(rows[i]);if(!skip)make('code',make('pre',box)).textContent=code.join('\n');open=null}
