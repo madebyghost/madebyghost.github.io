@@ -62,7 +62,7 @@ $$('.desk').forEach(s=>spy.observe(s));
   $$('dd',d).forEach(f=>f.textContent=b.dataset[f.dataset.f]);
   dl.classList.remove('swap');void dl.offsetWidth;dl.classList.add('swap')}))}
 
-// TV-Monitor: the remote opens an app, and the readings and log show what it did.
+// TVScope: the remote opens an app, and the readings and log show what it did.
 // Games needs more memory than is left until the idle apps are freed.
 {const d=$('.tv-demo'),pad=$('.pad',d),tiles=$$('.tile',d),tv=$('.tv',d),log=$('.log',d),say=$('.say',d);
  const cost=[12,6,8,20];let at=1,open=-1,idle=34,cpu=12,hist=Array(30).fill(12),crash;

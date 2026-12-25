@@ -20,7 +20,7 @@ PICS = {
  "agentpulse": pic('<g fill="#fff" fill-opacity=".22"><rect x="18" y="54" width="124" height="10" rx="5"/><rect x="18" y="74" width="124" height="10" rx="5"/></g><rect class="use" x="18" y="54" width="80" height="10" rx="5" fill="#6fe0ae"/><rect class="use" x="18" y="74" width="34" height="10" rx="5" fill="#ffca6b"/><text x="17" y="41" font-size="30">64%</text><text x="91" y="41" font-size="14" fill-opacity=".85">2h left</text>'),
  "cleaner": pic('<g fill="#fff" fill-opacity=".24"><rect x="16" y="14" width="52" height="72" rx="7"/><rect x="72" y="14" width="40" height="40" rx="7"/><rect x="104" y="58" width="40" height="28" rx="7"/></g><g fill="#6fe0ae"><rect class="junk" x="116" y="14" width="28" height="40" rx="7"/><rect class="junk" x="72" y="58" width="28" height="28" rx="7"/></g>'),
  "switchssh": pic('<rect x="20" y="28" width="120" height="44" rx="22" fill="#fff" fill-opacity=".2"/><rect class="knob" x="24" y="32" width="60" height="36" rx="18" fill="#fff"/><text class="work" x="54" y="55" text-anchor="middle" font-size="15">Work</text><text class="home" x="107" y="55" text-anchor="middle" font-size="15">Home</text>'),
- "tv-monitor": pic('<rect x="22" y="12" width="116" height="66" rx="9" fill="#050b1c" fill-opacity=".6" stroke="#fff" stroke-opacity=".55" stroke-width="3"/><path d="M60 88h40" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/><path class="beat" pathLength="100" d="M32 47h24l7-17 11 34 9-24 5 7h40" fill="none" stroke="#6fe0ae" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'),
+ "tvscope": pic('<rect x="22" y="12" width="116" height="66" rx="9" fill="#050b1c" fill-opacity=".6" stroke="#fff" stroke-opacity=".55" stroke-width="3"/><path d="M60 88h40" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/><path class="beat" pathLength="100" d="M32 47h24l7-17 11 34 9-24 5 7h40" fill="none" stroke="#6fe0ae" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'),
  "myra": pic('<rect x="16" y="26" width="128" height="40" rx="10" fill="#050b1c" fill-opacity=".45"/><rect x="20" y="30" width="58" height="32" rx="7" fill="#ffca6b"/><path d="M43 38v16l13-8Z" fill="#0d1838"/><rect class="next" x="82" y="30" width="34" height="32" rx="7" fill="#8cc2ff"/><text x="17" y="86" font-size="13" fill-opacity=".85">8 PM</text><text x="143" y="86" text-anchor="end" font-size="13" fill-opacity=".85">Bedtime</text>'),
 }
 
@@ -102,8 +102,8 @@ APPS = [
           ("Catch mix-ups","It checks your repositories and|shows any on the wrong account."),
           ("Keys stay put","Private keys are never synced.|Touch ID can lock the app.")],
   needs="macOS 13 or later.|Apple silicon.", demo=SSH, shot=None),
- dict(id="tv-monitor", name="TV-Monitor", repo="mehedee/android-tv-monitor", ask="What's slowing my|Android TV down?",
-  what="TV-Monitor debugs and monitors|your Android TV, with a remote|built in. Made for Sony TVs first.",
+ dict(id="tvscope", name="TVScope", brew="tvscope", repo="mehedee/TVScope", ask="What's slowing my|Android TV down?",
+  what="TVScope debugs and monitors|your Android TV, with a remote|built in. Made for Sony TVs first.",
   points=[("Watch it live","CPU, memory, storage, Wi-Fi and|processes, in plain words."),
           ("Find the fault","A log of crashes, freezes and|app starts, with past health."),
           ("Take control","Use your trackpad as a remote,|play files and free idle apps.")],
@@ -209,7 +209,7 @@ page = f'''<!doctype html>
   <section class="desk open" id="opening" aria-labelledby="h-open">
     <div class="wrap">
       <h2 id="h-open">Opening an app the first time</h2>
-      <p class="what">Apple has checked Cleaner and SwitchSSH, so they just open. Not every app here has been checked by Apple or Microsoft, so your computer may stop one once. If you trust the download:</p>
+      <p class="what">Apple has checked Cleaner, SwitchSSH and TVScope, so they just open. Not every app here has been checked by Apple or Microsoft, so your computer may stop one once. If you trust the download:</p>
       <div class="os">
         <div><h3>On a Mac</h3><ol>
           <li>Open the app. Close the warning.</li>
