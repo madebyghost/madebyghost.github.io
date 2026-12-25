@@ -1,7 +1,7 @@
 """Writes index.html. To add an app, add an entry to APPS, an icon in img/ and its colour in style.css.
 Add released=True to an app once its repository has a release, to turn on its download button.
 Run: python3 build.py"""
-import hashlib, json, pathlib, subprocess
+import hashlib, json, pathlib, re, subprocess
 HERE = pathlib.Path(__file__).parent
 ver = lambda f: f + "?v=" + hashlib.sha256((HERE/f).read_bytes()).hexdigest()[:8]  # new styles load as soon as they change
 ORG = "madebyghost"
@@ -80,7 +80,7 @@ def get(a, key, icon, system):
     if key in a: return f'<a class="get" href="{a[key]}" aria-label="Download for {system}: {a["name"]}">{icon}Download for {system}</a>'
     return f'<p class="get soon" title="Coming soon for {system}">{icon}<span class="sr">{system} version coming </span>Soon</p>'
 
-# repo: where the app is released. The page links its newest DMG, looked up here and again by page.js for each visitor.
+# repo: where the app is released. The page always links its newest release.
 # msi: the Windows installer's address, once there is one.
 APPS = [
  dict(id="agentpulse", name="AgentPulse", repo="mehedee/agent-pulse", ask="How much AI usage|do I have left?",
@@ -118,9 +118,13 @@ APPS = [
 
 # "|" is a line break. Texts that sit in the same row, or repeat in every section, always have the same number of lines.
 LINES = dict(ask=2, what=3, needs=2)
+# Links never name a version, so a new release needs no change here. A DMG whose name has no version downloads
+# directly; for the others the link opens the newest release, and page.js turns it into the file.
 def newest_dmg(repo):
-    assets = json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/releases/latest"]))["assets"]
-    return next(x["browser_download_url"] for x in assets if x["name"].endswith(".dmg"))
+    release = json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/releases/latest"]))
+    name = next(x["name"] for x in release["assets"] if x["name"].endswith(".dmg"))
+    latest = f"https://github.com/{repo}/releases/latest"
+    return latest if re.search(r"\d+\.\d+", name) else f"{latest}/download/{name}"
 for a in APPS: a["dmg"] = newest_dmg(a["repo"])
 
 def lines(t): return " ".join(f"<span>{x}</span>" for x in t.split("|"))
